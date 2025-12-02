@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knowledge Galaxy</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0b1026;
+            color: #e4e8ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+        .box {
+            text-align: center;
+            padding: 24px 28px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.06);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .box h1 {
+            margin: 0 0 8px;
+        }
+        .box p {
+            margin: 0;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        a {
+            color: #ffd452;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>Loading Knowledge Galaxy…</h1>
+        <p>If nothing happens, <a href="auth.html">click here</a> to start.</p>
+    </div>
+    <script>
+        // Simple redirect into signup / login page
+        window.location.replace('auth.html');
+    </script>
+</body>
+</html>
+
+
+

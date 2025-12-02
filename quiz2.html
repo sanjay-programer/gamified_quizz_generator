@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knowledge World Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background: #f4f6ff;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: auto;
+            padding: 32px 0 40px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .profile {
+            text-align: left;
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 700;
+            margin: 0 0 4px;
+        }
+
+        h2 {
+            color: #4a65f6;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 28px;
+            text-align: center;
+        }
+
+        .xp-bar {
+            width: 220px;
+            height: 8px;
+            background: #e5e7ff;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .xp-fill {
+            height: 100%;
+            width: 0;
+            border-radius: 999px;
+            background: linear-gradient(to right, #4c4cff, #b04cff);
+        }
+
+        .badge-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .badge {
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #e5e7ff;
+            font-size: 12px;
+            color: #4a4a7a;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            justify-content: center;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .card-content {
+            padding: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            color: #111;
+        }
+
+        .icon {
+            font-size: 30px;
+        }
+
+        h3 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+            color: #111;
+        }
+
+        .coin-badge {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 10px;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+        }
+
+        .locked-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .card.locked {
+            position: relative;
+            opacity: 0.85;
+        }
+
+        .card.locked .card-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .card.locked .play-btn {
+            position: relative;
+            z-index: 3;
+        }
+
+        .unlock-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .play-btn {
+            margin-top: 15px;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            color: white;
+            font-weight: 600;
+            border-radius: 10px;
+            background: linear-gradient(to right, #4c4cff, #b04cff);
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .play-btn:hover:not([disabled]) {
+            opacity: 0.9;
+        }
+
+        .play-btn[disabled] {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 14px;
+            padding: 24px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="profile">
+                <h1 id="playerNameHeading">Welcome, Explorer</h1>
+                <div style="font-size: 13px; color:#64748b;">
+                    Title: <span id="playerTitle">Novice Seeker</span> · XP: <span id="playerXP">0</span>
+                </div>
+                <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+            </div>
+            <div class="badge-strip" id="badgeStrip">
+                <span class="badge" style="opacity:0.7;">No badges yet</span>
+            </div>
+        </header>
+
+        <h2>Choose Your World of Knowledge!</h2>
+        <p class="subtitle">Select a world. You need enough coins to enter each world. Dungeons inside require XP points.</p>
+
+        <div class="card-grid" id="worldList"></div>
+    </div>
+
+    <script src="api.js"></script>
+    <script src="game.js"></script>
+    <script>
+        let PROFILE = null;
+        let WORLDS = [];
+
+        function ensureSession() {
+            const user = JSON.parse(localStorage.getItem('kg-user') || 'null');
+            if (!user || !user.user_id) {
+                window.location.href = 'auth.html';
+                return false;
+            }
+            return true;
+        }
+
+        function updateHeader(profile) {
+            document.getElementById('playerNameHeading').textContent = `Welcome, ${profile.user_name}`;
+            document.getElementById('playerXP').textContent = Game.formatNumber(profile.xp_points || 0);
+            document.getElementById('playerTitle').textContent = Game.getTitleForXP(profile.xp_points || 0);
+            const xpFill = document.getElementById('xpFill');
+            const currentTitle = Game.TITLES.filter(t => (profile.xp_points || 0) >= t.minXP).pop();
+            const nextTitle = Game.TITLES.find(t => (profile.xp_points || 0) < t.minXP);
+            const min = currentTitle?.minXP || 0;
+            const max = nextTitle ? nextTitle.minXP : min + 800;
+            const pct = Math.min(100, ((profile.xp_points - min) / (max - min)) * 100);
+            xpFill.style.width = `${Math.max(5, pct)}%`;
+
+            const badgeStrip = document.getElementById('badgeStrip');
+            badgeStrip.innerHTML = '';
+            const coinsBadge = document.createElement('span');
+            coinsBadge.className = 'badge';
+            coinsBadge.textContent = `🪙 Coins: ${Game.formatNumber(profile.coins || 0)}`;
+            const xpBadge = document.createElement('span');
+            xpBadge.className = 'badge';
+            xpBadge.textContent = `⭐ XP: ${Game.formatNumber(profile.xp_points || 0)}`;
+            badgeStrip.appendChild(coinsBadge);
+            badgeStrip.appendChild(xpBadge);
+        }
+
+        function renderWorlds() {
+            const list = document.getElementById('worldList');
+            list.innerHTML = '';
+            if (!WORLDS.length) {
+                list.innerHTML = '<div class="empty-state">No worlds configured yet.</div>';
+                return;
+            }
+            WORLDS.forEach(world => {
+                const card = document.createElement('div');
+                const isUnlocked = world.is_unlocked === 1;
+                const hasEnoughCoins = (PROFILE.coins || 0) >= world.coin_cost;
+                
+                if (!isUnlocked) {
+                    card.className = 'card locked';
+                } else {
+                    card.className = 'card';
+                }
+                
+                // Map world names to beautiful, attractive images - more sci-fi for Space, more plants for Plants
+                const worldImages = {
+                    'Space': 'https://images.unsplash.com/photo-1446776877081-d282a0f896e2?w=800&q=80', // Sci-fi space/nebula - more dramatic
+                    'Geography': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80', // Mountain landscape
+                    'Plants': 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80', // Lush green diverse plants - more vibrant
+                    'Animals': 'https://images.unsplash.com/photo-1437622368342-7a3d73a34c8f?w=800&q=80', // Wildlife
+                    'Water': 'https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=800&q=80' // Ocean waves
+                };
+                
+                const worldImage = worldImages[world.world_name] || 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80';
+                
+                card.innerHTML = `
+                    <div class="card-image" style="background-image: url('${worldImage}');"></div>
+                    <div class="card-content">
+                        <div class="card-header">
+                            <div style="flex: 1;">
+                                <h3>${world.world_name}</h3>
+                                ${!isUnlocked ? `<div class="coin-badge">🪙 ${world.coin_cost} Coins Required</div>` : '<div class="coin-badge" style="background: linear-gradient(135deg, #10b981, #059669);">✓ Unlocked</div>'}
+                            </div>
+                        </div>
+                        <button class="play-btn ${!isUnlocked ? 'unlock-btn' : ''}" ${!isUnlocked && !hasEnoughCoins ? 'disabled' : ''}>
+                            ${!isUnlocked ? `Unlock World (${world.coin_cost} Coins)` : 'Enter World'}
+                        </button>
+                    </div>
+                    ${!isUnlocked && !hasEnoughCoins ? '<div class="locked-overlay">🔒 Locked<br><small style="font-size: 14px; margin-top: 8px; display: block;">Need more coins</small></div>' : ''}
+                `;
+                const btn = card.querySelector('button');
+                btn.addEventListener('click', async () => {
+                    if (!isUnlocked) {
+                        // Unlock world
+                        if (!hasEnoughCoins) {
+                            return;
+                        }
+                        try {
+                            const result = await API.unlockWorld(world.world_id);
+                            // Reload profile and worlds
+                            const profileResponse = await API.getProfile();
+                            PROFILE = profileResponse.profile;
+                            updateHeader(PROFILE);
+                            const worldsResponse = await API.getWorlds();
+                            WORLDS = worldsResponse.worlds || [];
+                            renderWorlds();
+                        } catch (error) {
+                            console.error('Failed to unlock world:', error);
+                        }
+                    } else {
+                        // Navigate to dungeons page
+                        window.location.href = `dungeons.html?world_id=${world.world_id}&world_name=${encodeURIComponent(world.world_name)}`;
+                    }
+                });
+                list.appendChild(card);
+            });
+        }
+
+        async function init() {
+            if (!ensureSession()) return;
+            try {
+                const profileResponse = await API.getProfile();
+                PROFILE = profileResponse.profile;
+                updateHeader(PROFILE);
+            } catch (error) {
+                console.error(error);
+                window.location.href = 'auth.html';
+                return;
+            }
+
+            try {
+                const worldsResponse = await API.getWorlds();
+                WORLDS = worldsResponse.worlds || [];
+                renderWorlds();
+            } catch (error) {
+                document.getElementById('worldList').innerHTML = `<div class="empty-state">Failed to load worlds: ${error.message}</div>`;
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
+
+
+

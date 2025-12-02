@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Arena</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Poppins', Arial, sans-serif;
+        background: #f3f5ff;
+        min-height: 100vh;
+        padding-top: 40px;
+        display: flex;
+        justify-content: center;
+    }
+
+    .wrapper {
+        width: 90%;
+        max-width: 900px;
+    }
+
+    .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+        font-size: 14px;
+        color: #334155;
+    }
+
+    .top-bar strong {
+        font-weight: 600;
+    }
+
+    .progress-container {
+        width: 240px;
+        height: 6px;
+        background: #d9d9ff;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-left: 12px;
+    }
+
+    .progress {
+        height: 100%;
+        width: 0;
+        background: #2d6cdf;
+        border-radius: 20px;
+        transition: width 0.3s;
+    }
+
+    .card {
+        background: white;
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0px 4px 20px rgba(0,0,0,0.08);
+        text-align: left;
+        margin-bottom: 16px;
+    }
+
+    .question {
+        font-size: 20px;
+        font-weight: bold;
+        margin-bottom: 18px;
+    }
+
+    .option {
+        padding: 12px 15px;
+        margin: 8px 0;
+        background: #f7f9ff;
+        border-radius: 8px;
+        cursor: pointer;
+        border: 1px solid #e0e5ff;
+        font-size: 16px;
+        transition: 0.2s;
+    }
+
+    .option:hover:not(.disabled) {
+        background: #e9edff;
+    }
+
+    .option.disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    .option.correct {
+        border-color: #22c55e;
+        background: #dcfce7;
+    }
+    .option.wrong {
+        border-color: #ef4444;
+        background: #fee2e2;
+    }
+
+    .lifelines {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .lifeline-btn {
+        flex: 1;
+        min-width: 120px;
+        padding: 8px 10px;
+        font-size: 13px;
+        border-radius: 8px;
+        border: 1px solid #cbd5f5;
+        background: #eef2ff;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .lifeline-btn:hover:not(.used) {
+        background: #dbe4ff;
+    }
+
+    .lifeline-btn.used {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .summary {
+        margin-top: 12px;
+        font-size: 14px;
+        color: #334155;
+    }
+
+    .back-link {
+        font-size: 13px;
+        color: #4c4cff;
+        text-decoration: none;
+    }
+
+    /* Modal styles */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-overlay.show {
+        display: flex;
+    }
+
+    .modal {
+        background: white;
+        border-radius: 16px;
+        padding: 32px;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        animation: modalSlideIn 0.3s ease;
+    }
+
+    @keyframes modalSlideIn {
+        from {
+            transform: translateY(-20px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .modal h3 {
+        margin: 0 0 16px 0;
+        font-size: 24px;
+        color: #1e293b;
+    }
+
+    .modal-content {
+        margin-bottom: 24px;
+        font-size: 16px;
+        color: #475569;
+        line-height: 1.6;
+    }
+
+    .modal-close {
+        padding: 10px 24px;
+        background: #4c4cff;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+    }
+
+    .modal-close:hover {
+        background: #3d3dff;
+    }
+
+    /* Audience poll bars */
+    .poll-bar {
+        margin: 12px 0;
+    }
+
+    .poll-label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 4px;
+        font-size: 14px;
+        color: #475569;
+    }
+
+    .poll-progress {
+        height: 24px;
+        background: #e2e8f0;
+        border-radius: 12px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .poll-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #4c4cff, #b04cff);
+        border-radius: 12px;
+        transition: width 0.5s ease;
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+        color: white;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    /* Quiz completion card */
+    .completion-card {
+        text-align: center;
+        padding: 40px 24px;
+    }
+
+    .completion-icon {
+        font-size: 64px;
+        margin-bottom: 16px;
+    }
+
+    .completion-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 24px;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 16px;
+        margin: 24px 0;
+    }
+
+    .stat-item {
+        background: #f7f9ff;
+        padding: 16px;
+        border-radius: 12px;
+    }
+
+    .stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: #4c4cff;
+        margin-bottom: 4px;
+    }
+
+    .stat-label {
+        font-size: 14px;
+        color: #64748b;
+    }
+
+    .back-to-dungeons-btn {
+        margin-top: 24px;
+        padding: 14px 32px;
+        background: linear-gradient(135deg, #4c4cff, #b04cff);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: transform 0.2s;
+    }
+
+    .back-to-dungeons-btn:hover {
+        transform: translateY(-2px);
+    }
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+    <div class="top-bar">
+        <div>
+            <a href="quiz2.html" class="back-link">← Back to Worlds</a><br>
+            <span id="playerInfo"></span>
+        </div>
+        <div>
+            <strong id="worldLabel">World</strong>
+            <div style="display:flex;align-items:center;margin-top:4px;">
+                <span id="questionCounter">Q 0 / 0</span>
+                <div class="progress-container">
+                    <div class="progress" id="progressBar"></div>
+                </div>
+            </div>
+            <div style="text-align:right;margin-top:4px;">
+                ⏱ <span id="timer">0</span>s · XP: <span id="xpDisplay">0</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="lifelines">
+        <button class="lifeline-btn" id="fiftyBtn">50–50</button>
+        <button class="lifeline-btn" id="expertBtn">Ask Expert</button>
+        <button class="lifeline-btn" id="audienceBtn">Ask Audience</button>
+        <button class="lifeline-btn" id="changeBtn">Change Question</button>
+    </div>
+
+    <div class="card" id="questionCard">
+        <div class="question" id="questionText">Choose a level to start.</div>
+        <div id="optionsContainer"></div>
+    </div>
+
+    <div class="card" id="completionCard" style="display:none;">
+        <div class="completion-card">
+            <div class="completion-icon">🎉</div>
+            <div class="completion-title">Quiz Complete!</div>
+            <div id="completionStats"></div>
+            <a href="#" id="backToDungeonsBtn" class="back-to-dungeons-btn">Back to Dungeons</a>
+        </div>
+    </div>
+
+    <div class="summary" id="summary"></div>
+</div>
+
+<!-- Modal for Expert and Audience -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <h3 id="modalTitle"></h3>
+        <div class="modal-content" id="modalContent"></div>
+        <button class="modal-close" onclick="closeModal()">Close</button>
+    </div>
+</div>
+
+<script src="api.js"></script>
+<script src="game.js"></script>
+<script>
+    const user = JSON.parse(localStorage.getItem('kg-user') || 'null');
+    if (!user || !user.user_id) {
+        window.location.href = 'auth.html';
+    }
+
+    const params = Game.getQueryParams();
+    const worldId = parseInt(params.world_id);
+    const dungeonId = parseInt(params.dungeon_id);
+    const worldName = params.world_name || 'World';
+    const dungeonName = params.dungeon_name || 'Dungeon';
+    if (!worldId || !dungeonId) {
+        window.location.href = 'quiz2.html';
+    }
+
+    const playerInfo = document.getElementById('playerInfo');
+    const worldLabel = document.getElementById('worldLabel');
+    const questionText = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const progressBar = document.getElementById('progressBar');
+    const questionCounter = document.getElementById('questionCounter');
+    const timerEl = document.getElementById('timer');
+    const xpDisplay = document.getElementById('xpDisplay');
+    const summaryEl = document.getElementById('summary');
+    const questionCard = document.getElementById('questionCard');
+    const completionCard = document.getElementById('completionCard');
+    const completionStats = document.getElementById('completionStats');
+    const backToDungeonsBtn = document.getElementById('backToDungeonsBtn');
+
+    const lifelineState = { fifty: false, expert: false, audience: false, change: 1 };
+    let questions = [];
+    let index = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+    let usedLifelines = 0;
+    let timer = null;
+    let timeLeft = 0;
+    let profile = null;
+
+    function closeModal() {
+        document.getElementById('modalOverlay').classList.remove('show');
+    }
+
+    function showModal(title, content) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalContent').innerHTML = content;
+        document.getElementById('modalOverlay').classList.add('show');
+    }
+
+    async function loadProfile() {
+        try {
+            const result = await API.getProfile();
+            profile = result.profile;
+            xpDisplay.textContent = profile.xp_points || 0;
+            playerInfo.textContent = `${profile.user_name} · ${Game.getTitleForXP(profile.xp_points || 0)}`;
+            worldLabel.textContent = `${worldName} · ${dungeonName}`;
+        } catch (error) {
+            console.error('Failed to load profile:', error);
+        }
+    }
+
+    function resetLifelines() {
+        lifelineState.fifty = false;
+        lifelineState.expert = false;
+        lifelineState.audience = false;
+        lifelineState.change = 1;
+        document.querySelectorAll('.lifeline-btn').forEach(btn => {
+            btn.classList.remove('used');
+            if (btn.id === 'changeBtn') {
+                btn.textContent = 'Change Question';
+            }
+        });
+    }
+
+    async function startRun() {
+        summaryEl.textContent = '';
+        resetLifelines();
+        correctCount = 0;
+        wrongCount = 0;
+        usedLifelines = 0;
+        index = 0;
+        questionCard.style.display = 'block';
+        completionCard.style.display = 'none';
+
+        try {
+            const result = await API.getQuestions(worldId, dungeonId);
+            questions = result.questions.map(q => ({
+                question_no: q.question_no,
+                q: q.question,
+                options: q.options,
+                answer_index: q.answer_index
+            }));
+
+            if (questions.length === 0) {
+                questionText.textContent = 'No questions available for this world/level.';
+                optionsContainer.innerHTML = '';
+                return;
+            }
+
+            renderQuestion();
+        } catch (error) {
+            questionText.textContent = 'Error loading questions: ' + error.message;
+            optionsContainer.innerHTML = '';
+            summaryEl.textContent = '';
+        }
+    }
+
+    function renderQuestion() {
+        clearInterval(timer);
+        const q = questions[index];
+        questionText.textContent = q.q;
+        optionsContainer.innerHTML = '';
+        q.options.forEach((opt, optIdx) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.textContent = opt;
+            div.addEventListener('click', () => handleAnswer(div, optIdx === q.answer_index));
+            optionsContainer.appendChild(div);
+        });
+        const total = questions.length;
+        questionCounter.textContent = 'Q ' + (index + 1) + ' / ' + total;
+        progressBar.style.width = ((index) / total) * 100 + '%';
+        timeLeft = 20;
+        timerEl.textContent = timeLeft;
+        timer = setInterval(() => {
+            timeLeft--;
+            timerEl.textContent = timeLeft;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                handleAnswer(null, false);
+            }
+        }, 1000);
+    }
+
+    function handleAnswer(selectedEl, correct) {
+        clearInterval(timer);
+        const q = questions[index];
+        const allOptions = Array.from(document.querySelectorAll('.option'));
+        allOptions.forEach(el => el.onclick = null);
+        
+        if (selectedEl) {
+            selectedEl.classList.add(correct ? 'correct' : 'wrong');
+        }
+        const correctEl = allOptions[q.answer_index];
+        if (correctEl && !correctEl.classList.contains('correct')) {
+            correctEl.classList.add('correct');
+        }
+
+        if (correct) {
+            correctCount++;
+        } else {
+            wrongCount++;
+        }
+
+        setTimeout(async () => {
+            index++;
+            if (index >= questions.length) {
+                await finishQuiz();
+            } else {
+                renderQuestion();
+            }
+        }, 1200);
+    }
+
+    async function finishQuiz() {
+        progressBar.style.width = '100%';
+        questionCard.style.display = 'none';
+        completionCard.style.display = 'block';
+
+        try {
+            const result = await API.submitQuiz(
+                worldId,
+                dungeonId,
+                correctCount,
+                wrongCount,
+                questions.length
+            );
+
+            await loadProfile();
+
+            // Calculate coins and XP earned
+            const coinsEarned = result.coin_change;
+            const xpEarned = result.xp_change;
+
+            completionStats.innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value">${correctCount}/${questions.length}</div>
+                        <div class="stat-label">Correct Answers</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" style="color: #10b981;">+${coinsEarned}</div>
+                        <div class="stat-label">🪙 Coins Earned</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" style="color: #8b5cf6;">${xpEarned >= 0 ? '+' : ''}${xpEarned}</div>
+                        <div class="stat-label">⭐ XP Gained</div>
+                    </div>
+                </div>
+            `;
+
+            backToDungeonsBtn.href = `dungeons.html?world_id=${worldId}&world_name=${encodeURIComponent(worldName)}`;
+        } catch (error) {
+            completionStats.innerHTML = `<p style="color: #ef4444;">Error submitting results: ${error.message}</p>`;
+        }
+    }
+
+    document.getElementById('fiftyBtn').addEventListener('click', function () {
+        if (lifelineState.fifty || !questions.length) return;
+        lifelineState.fifty = true;
+        usedLifelines++;
+        this.classList.add('used');
+        const q = questions[index];
+        const allOptions = Array.from(document.querySelectorAll('.option'));
+        
+        // Get wrong option indices (excluding the correct answer)
+        const wrongIndices = allOptions.map((_, idx) => idx).filter(idx => idx !== q.answer_index);
+        
+        // Randomly select 2 wrong options to remove
+        const shuffled = wrongIndices.sort(() => Math.random() - 0.5);
+        const toRemove = shuffled.slice(0, 2);
+        
+        // Disable the selected wrong options
+        toRemove.forEach(idx => {
+            allOptions[idx].classList.add('disabled');
+        });
+    });
+
+    document.getElementById('expertBtn').addEventListener('click', function () {
+        if (lifelineState.expert || !questions.length) return;
+        lifelineState.expert = true;
+        usedLifelines++;
+        this.classList.add('used');
+        
+        const hints = [
+            'Think carefully about the core concept.',
+            'Consider the most fundamental principle involved.',
+            'What is the key relationship being tested?',
+            'Focus on the essential details.',
+            'Remember the basic rules and definitions.'
+        ];
+        const hint = hints[Math.floor(Math.random() * hints.length)];
+        
+        showModal('💡 Expert Advice', `<p style="font-size: 18px; text-align: center; padding: 20px 0;">${hint}</p>`);
+    });
+
+    document.getElementById('audienceBtn').addEventListener('click', function () {
+        if (lifelineState.audience || !questions.length) return;
+        lifelineState.audience = true;
+        usedLifelines++;
+        this.classList.add('used');
+        
+        const q = questions[index];
+        const correctPercent = 60 + Math.floor(Math.random() * 20);
+        const remaining = 100 - correctPercent;
+        
+        // Distribute remaining percentage among wrong options
+        const wrongOptions = q.options.filter((_, idx) => idx !== q.answer_index);
+        const perWrong = Math.floor(remaining / wrongOptions.length);
+        const remainder = remaining % wrongOptions.length;
+        
+        let pollHTML = '<div style="margin-top: 16px;">';
+        
+        // Show correct answer with high percentage
+        pollHTML += `
+            <div class="poll-bar">
+                <div class="poll-label">
+                    <span><strong>${q.options[q.answer_index]}</strong></span>
+                    <span><strong>${correctPercent}%</strong></span>
+                </div>
+                <div class="poll-progress">
+                    <div class="poll-fill" style="width: ${correctPercent}%;">${correctPercent}%</div>
+                </div>
+            </div>
+        `;
+        
+        // Show wrong options with lower percentages
+        wrongOptions.forEach((opt, idx) => {
+            const percent = perWrong + (idx < remainder ? 1 : 0);
+            pollHTML += `
+                <div class="poll-bar">
+                    <div class="poll-label">
+                        <span>${opt}</span>
+                        <span>${percent}%</span>
+                    </div>
+                    <div class="poll-progress">
+                        <div class="poll-fill" style="width: ${percent}%; background: #cbd5e1;">${percent}%</div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        pollHTML += '</div>';
+        
+        showModal('👥 Audience Poll', pollHTML);
+    });
+
+    document.getElementById('changeBtn').addEventListener('click', function () {
+        if (lifelineState.change <= 0 || !questions.length) return;
+        lifelineState.change--;
+        usedLifelines++;
+        if (lifelineState.change <= 0) {
+            this.classList.add('used');
+        } else {
+            this.textContent = `Change Question (${lifelineState.change} left)`;
+        }
+        // Move current question to end
+        questions.push(questions.splice(index, 1)[0]);
+        renderQuestion();
+    });
+
+    // Close modal on overlay click
+    document.getElementById('modalOverlay').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeModal();
+        }
+    });
+
+    // Initialize
+    (async () => {
+        await loadProfile();
+        await startRun();
+    })();
+</script>
+</body>
+</html>

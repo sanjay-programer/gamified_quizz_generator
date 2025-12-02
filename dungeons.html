@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dungeons - Knowledge Galaxy</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background: #f4f6ff;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: auto;
+            padding: 32px 0 40px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .profile {
+            text-align: left;
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 700;
+            margin: 0 0 4px;
+        }
+
+        .xp-bar {
+            width: 220px;
+            height: 8px;
+            background: #e5e7ff;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .xp-fill {
+            height: 100%;
+            width: 0;
+            border-radius: 999px;
+            background: linear-gradient(to right, #4c4cff, #b04cff);
+        }
+
+        .badge-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .badge {
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #e5e7ff;
+            font-size: 12px;
+            color: #4a4a7a;
+        }
+
+        .world-header {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .world-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .back-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #e2e8f0;
+            color: #475569;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #cbd5e1;
+        }
+
+        h2 {
+            color: #4a65f6;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 28px;
+            text-align: center;
+        }
+
+        .dungeon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .dungeon-card {
+            background: white;
+            border-radius: 15px;
+            padding: 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dungeon-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .dungeon-image {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .dungeon-content {
+            padding: 20px;
+        }
+
+        .dungeon-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .dungeon-icon {
+            font-size: 32px;
+        }
+
+        .dungeon-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .xp-badge {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            margin-top: 8px;
+            box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+        }
+
+        .enter-btn {
+            margin-top: 15px;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            color: white;
+            font-weight: 600;
+            border-radius: 10px;
+            background: linear-gradient(to right, #4c4cff, #b04cff);
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .enter-btn:hover:not([disabled]) {
+            opacity: 0.9;
+        }
+
+        .enter-btn[disabled] {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .dungeon-card.locked {
+            position: relative;
+        }
+
+        .locked-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .dungeon-card.locked {
+            opacity: 0.85;
+        }
+
+        .dungeon-card.locked .dungeon-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .dungeon-card.locked .enter-btn {
+            position: relative;
+            z-index: 3;
+        }
+
+        .unlock-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 14px;
+            padding: 40px 20px;
+            background: white;
+            border-radius: 15px;
+        }
+
+        .loading {
+            text-align: center;
+            color: #64748b;
+            padding: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="profile">
+                <h1 id="playerNameHeading">Welcome, Explorer</h1>
+                <div style="font-size: 13px; color:#64748b;">
+                    Title: <span id="playerTitle">Novice Seeker</span> · XP: <span id="playerXP">0</span>
+                </div>
+                <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+            </div>
+            <div class="badge-strip" id="badgeStrip">
+                <span class="badge" style="opacity:0.7;">Loading...</span>
+            </div>
+        </header>
+
+        <div class="world-header">
+            <div>
+                <h2 class="world-title" id="worldTitle">Loading World...</h2>
+                <p style="color:#64748b;margin:4px 0 0;font-size:14px;">Select a dungeon to start your quiz adventure</p>
+            </div>
+            <a href="quiz2.html" class="back-btn">← Back to Worlds</a>
+        </div>
+
+        <div id="dungeonList" class="loading">Loading dungeons...</div>
+    </div>
+
+    <script src="api.js"></script>
+    <script src="game.js"></script>
+    <script>
+        let PROFILE = null;
+        let WORLD_ID = null;
+        let WORLD_NAME = null;
+
+        function ensureSession() {
+            const user = JSON.parse(localStorage.getItem('kg-user') || 'null');
+            if (!user || !user.user_id) {
+                window.location.href = 'auth.html';
+                return false;
+            }
+            return true;
+        }
+
+        function updateHeader(profile) {
+            document.getElementById('playerNameHeading').textContent = `Welcome, ${profile.user_name}`;
+            document.getElementById('playerXP').textContent = Game.formatNumber(profile.xp_points || 0);
+            document.getElementById('playerTitle').textContent = Game.getTitleForXP(profile.xp_points || 0);
+            const xpFill = document.getElementById('xpFill');
+            const currentTitle = Game.TITLES.filter(t => (profile.xp_points || 0) >= t.minXP).pop();
+            const nextTitle = Game.TITLES.find(t => (profile.xp_points || 0) < t.minXP);
+            const min = currentTitle?.minXP || 0;
+            const max = nextTitle ? nextTitle.minXP : min + 800;
+            const pct = Math.min(100, ((profile.xp_points - min) / (max - min)) * 100);
+            xpFill.style.width = `${Math.max(5, pct)}%`;
+
+            const badgeStrip = document.getElementById('badgeStrip');
+            badgeStrip.innerHTML = '';
+            const coinsBadge = document.createElement('span');
+            coinsBadge.className = 'badge';
+            coinsBadge.textContent = `🪙 Coins: ${Game.formatNumber(profile.coins || 0)}`;
+            const xpBadge = document.createElement('span');
+            xpBadge.className = 'badge';
+            xpBadge.textContent = `⭐ XP: ${Game.formatNumber(profile.xp_points || 0)}`;
+            badgeStrip.appendChild(coinsBadge);
+            badgeStrip.appendChild(xpBadge);
+        }
+
+        async function loadDungeons() {
+            const dungeonList = document.getElementById('dungeonList');
+            dungeonList.innerHTML = '<div class="loading">Loading dungeons...</div>';
+
+            try {
+                const { dungeons } = await API.getDungeons(WORLD_ID);
+                
+                if (!dungeons || dungeons.length === 0) {
+                    dungeonList.innerHTML = '<div class="empty-state">No dungeons available for this world yet.</div>';
+                    return;
+                }
+
+                dungeonList.className = 'dungeon-grid';
+                dungeonList.innerHTML = '';
+
+                // Map dungeons to beautiful images based on world and dungeon name
+                const getDungeonImage = (worldName, dungeonName) => {
+                    const dungeonImages = {
+                        'Space': {
+                            'Solar System': 'https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4?w=800&q=80', // Planets in space
+                            'Stars & Galaxies': 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=800&q=80', // Sci-fi galaxy/nebula
+                            'Space Missions': 'https://images.unsplash.com/photo-1446776653964-20c1d3a81b06?w=800&q=80', // Sci-fi spacecraft/rocket
+                            'Black Holes': 'https://images.unsplash.com/photo-1446776877081-d282a0f896e2?w=800&q=80', // Dark space/black hole sci-fi
+                            'Asteroids & Comets': 'https://images.unsplash.com/photo-1614732414444-096e5f1122d5?w=800&q=80' // Space rocks/asteroids
+                        },
+                        'Geography': {
+                            'World Capitals': 'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=800&q=80', // City skyline
+                            'Landforms': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80', // Mountains
+                            'Maps & Directions': 'https://images.unsplash.com/photo-1524661135-423995f22d0b?w=800&q=80', // Map
+                            'Climate Zones': 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&q=80', // Landscape
+                            'Countries & Borders': 'https://images.unsplash.com/photo-1524661135-423995f22d0b?w=800&q=80' // Globe
+                        },
+                        'Plants': {
+                            'Plant Basics': 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80', // Vibrant green plants
+                            'Photosynthesis': 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=800&q=80', // Green leaves close-up
+                            'Plant Kingdom': 'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?w=800&q=80', // Diverse lush plants
+                            'Fruits & Seeds': 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=800&q=80', // Colorful fruits
+                            'Trees & Forests': 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&q=80' // Dense green forest
+                        },
+                        'Animals': {
+                            'Wild Animals': 'https://images.unsplash.com/photo-1437622368342-7a3d73a34c8f?w=800&q=80', // Lion
+                            'Birds': 'https://images.unsplash.com/photo-1444464666168-49d633b86797?w=800&q=80', // Bird
+                            'Reptiles': 'https://images.unsplash.com/photo-1517849849227-4f58b0a2b0b3?w=800&q=80', // Reptile
+                            'Aquatic Animals': 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800&q=80', // Fish
+                            'Insects': 'https://images.unsplash.com/photo-1519904981063-b0cf448d479e?w=800&q=80' // Butterfly
+                        },
+                        'Water': {
+                            'Oceans': 'https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=800&q=80', // Ocean
+                            'Rivers & Lakes': 'https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=800&q=80', // Lake
+                            'Water Cycle': 'https://images.unsplash.com/photo-1519904981063-b0cf448d479e?w=800&q=80', // Water/clouds
+                            'Marine Life': 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800&q=80', // Underwater
+                            'Underwater Geography': 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800&q=80' // Underwater
+                        }
+                    };
+                    return dungeonImages[worldName]?.[dungeonName] || 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80';
+                };
+
+                dungeons.forEach(dungeon => {
+                    const card = document.createElement('div');
+                    const isUnlocked = dungeon.is_unlocked === 1;
+                    const hasEnoughXP = (PROFILE.xp_points || 0) >= dungeon.xp_required;
+                    
+                    if (!isUnlocked) {
+                        card.className = 'dungeon-card locked';
+                    } else {
+                        card.className = 'dungeon-card';
+                    }
+                    
+                    const dungeonImage = getDungeonImage(WORLD_NAME, dungeon.dungeon_name);
+                    
+                    card.innerHTML = `
+                        <div class="dungeon-image" style="background-image: url('${dungeonImage}');"></div>
+                        <div class="dungeon-content">
+                            <div class="dungeon-header">
+                                <h3 class="dungeon-name">${dungeon.dungeon_name}</h3>
+                            </div>
+                            ${!isUnlocked ? `<div class="xp-badge">⭐ ${dungeon.xp_required} XP Required</div>` : '<div class="xp-badge" style="background: linear-gradient(135deg, #10b981, #059669);">✓ Unlocked</div>'}
+                            <p style="color:#64748b;font-size:14px;margin-top:12px;">Complete the quiz to earn XP and coins!</p>
+                            <button class="enter-btn ${!isUnlocked ? 'unlock-btn' : ''}" ${!isUnlocked && !hasEnoughXP ? 'disabled' : ''}>
+                                ${!isUnlocked ? `Unlock Dungeon (${dungeon.xp_required} XP)` : 'Enter Dungeon'}
+                            </button>
+                        </div>
+                        ${!isUnlocked && !hasEnoughXP ? '<div class="locked-overlay">🔒 Locked<br><small style="font-size: 14px; margin-top: 8px; display: block;">Need more XP</small></div>' : ''}
+                    `;
+
+                    const btn = card.querySelector('button');
+                    btn.addEventListener('click', async () => {
+                        if (!isUnlocked) {
+                            // Unlock dungeon
+                            if (!hasEnoughXP) {
+                                return;
+                            }
+                            try {
+                                const result = await API.unlockDungeon(WORLD_ID, dungeon.dungeon_id);
+                                // Reload profile and dungeons
+                                const profileResponse = await API.getProfile();
+                                PROFILE = profileResponse.profile;
+                                updateHeader(PROFILE);
+                                await loadDungeons();
+                            } catch (error) {
+                                console.error('Failed to unlock dungeon:', error);
+                            }
+                        } else {
+                            // Navigate to quiz page
+                            const query = new URLSearchParams({
+                                world_id: WORLD_ID,
+                                dungeon_id: dungeon.dungeon_id,
+                                world_name: WORLD_NAME,
+                                dungeon_name: dungeon.dungeon_name
+                            });
+                            window.location.href = `quiz3.html?${query.toString()}`;
+                        }
+                    });
+
+                    dungeonList.appendChild(card);
+                });
+            } catch (error) {
+                dungeonList.innerHTML = `<div class="empty-state">Failed to load dungeons: ${error.message}</div>`;
+            }
+        }
+
+        async function init() {
+            if (!ensureSession()) return;
+
+            // Get world info from URL
+            const params = Game.getQueryParams();
+            WORLD_ID = parseInt(params.world_id);
+            WORLD_NAME = params.world_name || 'Unknown World';
+
+            if (!WORLD_ID) {
+                alert('Invalid world. Redirecting to home...');
+                window.location.href = 'quiz2.html';
+                return;
+            }
+
+            document.getElementById('worldTitle').textContent = WORLD_NAME;
+
+            try {
+                const profileResponse = await API.getProfile();
+                PROFILE = profileResponse.profile;
+                updateHeader(PROFILE);
+            } catch (error) {
+                console.error(error);
+                window.location.href = 'auth.html';
+                return;
+            }
+
+            await loadDungeons();
+        }
+
+        init();
+    </script>
+</body>
+</html>
+

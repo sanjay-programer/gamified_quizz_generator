@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Knowledge Galaxy – Sign up / Log in</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .shell {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.35);
+      max-width: 420px;
+      width: 100%;
+      padding: 24px 24px 20px;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 24px;
+      text-align: center;
+    }
+    .subtitle {
+      margin: 0 0 16px;
+      font-size: 13px;
+      text-align: center;
+      color: #64748b;
+    }
+    .tabs {
+      display: flex;
+      margin-bottom: 16px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      padding: 3px;
+    }
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 7px 0;
+      font-size: 13px;
+      cursor: pointer;
+      border-radius: 999px;
+      color: #4b5563;
+    }
+    .tab.active {
+      background: #4f46e5;
+      color: #ffffff;
+    }
+    form {
+      margin-top: 8px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      margin: 6px 0 2px;
+      color: #475569;
+    }
+    input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    button {
+      width: 100%;
+      padding: 9px;
+      margin-top: 12px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      color: #ffffff;
+      background: linear-gradient(90deg, #6366f1, #ec4899);
+    }
+    .hint {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+    }
+    .error {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #dc2626;
+      text-align: center;
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <h1>Knowledge Galaxy</h1>
+    <p class="subtitle">Create an account or log in to start your quiz adventure.</p>
+
+    <div class="tabs">
+      <div class="tab active" id="signupTab">Sign up</div>
+      <div class="tab" id="loginTab">Log in</div>
+    </div>
+
+    <div id="signupPanel">
+      <form id="signupForm">
+        <label for="suName">Username</label>
+        <input id="suName" type="text" required>
+        <label for="suEmail">Email</label>
+        <input id="suEmail" type="email" required>
+        <label for="suPassword">Password</label>
+        <input id="suPassword" type="password" required>
+        <button type="submit">Create account</button>
+      </form>
+      <div class="error" id="signupError"></div>
+      <p class="hint">We store everything only in this browser using localStorage.</p>
+    </div>
+
+    <div id="loginPanel" style="display:none;">
+      <form id="loginForm">
+        <label for="liEmail">Email</label>
+        <input id="liEmail" type="email" required>
+        <label for="liPassword">Password</label>
+        <input id="liPassword" type="password" required>
+        <button type="submit">Log in</button>
+      </form>
+      <div class="error" id="loginError"></div>
+      <p class="hint">Use the same email and password you used at signup.</p>
+    </div>
+  </div>
+
+  <script src="api.js"></script>
+  <script>
+    const signupTab = document.getElementById('signupTab');
+    const loginTab = document.getElementById('loginTab');
+    const signupPanel = document.getElementById('signupPanel');
+    const loginPanel = document.getElementById('loginPanel');
+
+    signupTab.onclick = () => {
+      signupTab.classList.add('active');
+      loginTab.classList.remove('active');
+      signupPanel.style.display = 'block';
+      loginPanel.style.display = 'none';
+    };
+    loginTab.onclick = () => {
+      loginTab.classList.add('active');
+      signupTab.classList.remove('active');
+      signupPanel.style.display = 'none';
+      loginPanel.style.display = 'block';
+    };
+
+    function saveUser(user) {
+      localStorage.setItem('kg-user', JSON.stringify(user));
+    }
+
+    const signupForm = document.getElementById('signupForm');
+    const signupError = document.getElementById('signupError');
+    signupForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      signupError.textContent = '';
+      const name = document.getElementById('suName').value.trim();
+      const email = document.getElementById('suEmail').value.trim().toLowerCase();
+      const password = document.getElementById('suPassword').value;
+      if (!name || !email || !password) {
+        signupError.textContent = 'Please fill in all fields.';
+        return;
+      }
+      try {
+        const result = await API.signup(name, email, password);
+        const user = {
+          user_id: result.user_id,
+          name: name,
+          email: email
+        };
+        saveUser(user);
+        window.location.href = 'quiz2.html';
+      } catch (error) {
+        signupError.textContent = error.message || 'Signup failed. Please try again.';
+      }
+    });
+
+    const loginForm = document.getElementById('loginForm');
+    const loginError = document.getElementById('loginError');
+    loginForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      loginError.textContent = '';
+      const email = document.getElementById('liEmail').value.trim().toLowerCase();
+      const password = document.getElementById('liPassword').value;
+      try {
+        const result = await API.login(email, password);
+        const user = {
+          user_id: result.user_id,
+          name: result.user_name,
+          email: email
+        };
+        saveUser(user);
+        window.location.href = 'quiz2.html';
+      } catch (error) {
+        loginError.textContent = error.message || 'Invalid email or password.';
+      }
+    });
+  </script>
+</body>
+</html>
+
+
+
